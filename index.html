@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Power Recycle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #4A1A6B; --purple-mid: #6B2D8B; --green: #7AC142; --green-dark: #5A9A2A;
+    --white: #FFFFFF; --off-white: #F4F0F8; --gray: #666; --text: #1A0A2E;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--white); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(74,26,107,0.96); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(122,193,66,0.2); transition: padding 0.3s;
+  }
+  nav.scrolled { padding: 0.65rem 2.5rem; }
+  .nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .nav-logo svg { width: 36px; height: 36px; }
+  .nav-logo-text { font-weight: 600; font-size: 1rem; color: var(--white); letter-spacing: 0.05em; }
+  .nav-logo-text span { color: var(--green); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: var(--green); }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+  /* Language toggle */
+  .lang-toggle {
+    display: flex; align-items: center;
+    background: rgba(255,255,255,0.1); border-radius: 50px;
+    padding: 3px; gap: 2px; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .lang-btn {
+    padding: 0.3rem 0.75rem; border-radius: 50px; border: none; cursor: pointer;
+    font-size: 0.8rem; font-weight: 600; font-family: 'Inter', sans-serif;
+    transition: all 0.2s; background: transparent; color: rgba(255,255,255,0.55);
+  }
+  .lang-btn.active { background: var(--green); color: var(--white); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--purple) 0%, #2D0A4E 60%, #1A0030 100%);
+    display: flex; align-items: center; padding: 6rem 2.5rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-blob { position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero-blob.b1 { width: 600px; height: 600px; top: -200px; right: -150px; background: rgba(122,193,66,0.06); }
+  .hero-blob.b2 { width: 400px; height: 400px; bottom: -150px; left: -100px; background: rgba(107,45,139,0.3); }
+  .hero-inner { max-width: 1100px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(122,193,66,0.15); border: 1px solid rgba(122,193,66,0.35);
+    color: var(--green); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em;
+    padding: 0.4rem 1rem; border-radius: 50px; margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);} }
+  .hero-h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem,4.5vw,3.8rem); font-weight: 900; color: var(--white); line-height: 1.1; margin-bottom: 1.25rem; }
+  .hero-h1 em { color: var(--green); font-style: normal; }
+  .hero-sub { color: rgba(255,255,255,0.7); font-size: 1.05rem; line-height: 1.7; max-width: 480px; margin-bottom: 2rem; }
+  .btn-primary {
+    background: var(--green); color: var(--white); font-weight: 700; font-size: 1rem;
+    padding: 0.9rem 2rem; border-radius: 50px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    box-shadow: 0 8px 30px rgba(122,193,66,0.35); transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(122,193,66,0.5); }
+
+  /* Battery */
+  .hero-visual { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+  .battery-svg { width: 200px; filter: drop-shadow(0 0 40px rgba(122,193,66,0.4)); }
+  .battery-fill { animation: charge 3s ease-in-out infinite alternate; transform-origin: left; }
+  @keyframes charge { from{transform:scaleX(0.15);}to{transform:scaleX(0.92);} }
+  .hero-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; width: 100%; }
+  .stat-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 1.2rem 1rem; text-align: center;
+    backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.11); }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); display: block; }
+  .stat-val.green { color: var(--green); }
+  .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.55); margin-top: 0.25rem; display: block; }
+
+  /* SECTIONS */
+  section { padding: 6rem 2.5rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--green); margin-bottom: 0.75rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem,3.5vw,2.8rem); font-weight: 700; color: var(--purple); margin-bottom: 1rem; line-height: 1.2; }
+  .section-sub { color: var(--gray); font-size: 1.05rem; line-height: 1.7; max-width: 560px; }
+
+  /* PROBLEM */
+  #problem { background: var(--off-white); }
+  .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .problem-card {
+    background: var(--white); border-radius: 20px; padding: 2rem;
+    box-shadow: 0 4px 20px rgba(74,26,107,0.07); transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .problem-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(74,26,107,0.13); }
+  .problem-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--purple); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+  .problem-icon svg { width: 28px; height: 28px; fill: var(--white); }
+  .problem-card h3 { font-weight: 700; font-size: 1.1rem; color: var(--purple); margin-bottom: 0.75rem; }
+  .problem-card p { font-size: 0.95rem; color: var(--gray); line-height: 1.65; }
+  .problem-banner { margin-top: 2.5rem; background: var(--purple); color: var(--white); border-radius: 16px; padding: 1.25rem 2rem; font-size: 0.95rem; font-style: italic; text-align: center; }
+
+  /* SOLUTION */
+  #solution { background: var(--white); }
+  .solution-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .sol-card { background: var(--off-white); border-radius: 18px; padding: 1.5rem; border: 1.5px solid transparent; transition: border-color 0.2s, transform 0.2s; }
+  .sol-card:hover { border-color: var(--green); transform: translateY(-3px); }
+  .sol-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+  .sol-icon svg { width: 22px; height: 22px; fill: var(--white); }
+  .sol-card h3 { font-weight: 700; font-size: 1rem; color: var(--purple); margin-bottom: 0.5rem; }
+  .sol-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  #how { background: var(--purple); }
+  #how .section-title { color: var(--white); }
+  #how .section-eyebrow { color: var(--green); }
+  #how .section-sub { color: rgba(255,255,255,0.65); }
+  .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-top: 3rem; position: relative; }
+  .steps::before { content:''; position:absolute; top:45px; left:calc(12.5% + 1rem); right:calc(12.5% + 1rem); height:2px; background:linear-gradient(to right,var(--green),rgba(122,193,66,0.3)); }
+  .step { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 1.75rem 1.25rem; text-align: center; transition: background 0.2s, transform 0.2s; }
+  .step:hover { background: rgba(255,255,255,0.12); transform: translateY(-4px); }
+  .step-num { width:52px;height:52px;border-radius:50%;background:var(--purple-mid);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--white);margin:0 auto 1rem;border:2px solid var(--green);position:relative;z-index:1; }
+  .step svg { width:36px;height:36px;fill:var(--green);margin-bottom:.75rem; }
+  .step h3 { font-weight:700;font-size:1rem;color:var(--white);margin-bottom:.5rem; }
+  .step p { font-size:.85rem;color:rgba(255,255,255,0.6);line-height:1.6; }
+
+  /* IMPACT */
+  #impact { background: var(--off-white); }
+  .impact-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .impact-card { background: var(--white); border-radius: 20px; padding: 2rem; text-align: center; box-shadow: 0 4px 20px rgba(74,26,107,0.07); transition: transform 0.25s; }
+  .impact-card:hover { transform: translateY(-4px); }
+  .impact-num { font-family:'Playfair Display',serif; font-size:2.8rem; font-weight:900; color: var(--green); display:block; line-height:1; margin-bottom:.5rem; }
+  .impact-card h3 { font-weight:700; font-size:1rem; color:var(--purple); margin-bottom:.5rem; }
+  .impact-card p { font-size:.9rem; color:var(--gray); line-height:1.6; }
+
+  /* CONTACT */
+  #contact { background: linear-gradient(135deg, var(--purple) 0%, #2D0A4E 100%); text-align:center; position:relative; overflow:hidden; }
+  #contact::before { content:''; position:absolute; width:500px;height:500px;border-radius:50%;background:rgba(122,193,66,0.07);top:-200px;left:50%;transform:translateX(-50%); }
+  #contact .section-title { color: var(--white); }
+  #contact .section-eyebrow { color: var(--green); }
+  #contact .section-sub { color: rgba(255,255,255,0.65); margin: 0 auto 2.5rem; text-align:center; }
+  .contact-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; position:relative; z-index:1; }
+  .contact-card { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:18px; padding:1.75rem; text-align:center; backdrop-filter:blur(8px); transition:background 0.2s,transform 0.2s; }
+  .contact-card:hover { background:rgba(255,255,255,0.13); transform:translateY(-3px); }
+  .contact-card svg { width:32px;height:32px;fill:var(--green);margin-bottom:1rem; }
+  .contact-card h3 { font-weight:700;font-size:0.95rem;color:var(--white);margin-bottom:.4rem; }
+  .contact-card p { font-size:0.88rem;color:rgba(255,255,255,0.6);line-height:1.5; }
+
+  /* FOOTER */
+  footer { background:#1A0030; color:rgba(255,255,255,0.45); padding:2.5rem; text-align:center; font-size:.85rem; }
+  footer strong { color:var(--green); }
+
+  /* REVEAL */
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.65s ease,transform 0.65s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .hero-inner{grid-template-columns:1fr;text-align:center;}
+    .hero-visual{order:-1;}
+    .hero-sub{margin:0 auto 2rem;}
+    .problem-grid,.impact-grid,.contact-cards{grid-template-columns:1fr 1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .steps::before{display:none;}
+    .solution-layout{grid-template-columns:1fr;}
+  }
+  @media(max-width:600px){
+    nav{padding:1rem 1.25rem;}
+    .nav-links{display:none;}
+    section{padding:4rem 1.25rem;}
+    .problem-grid,.impact-grid,.contact-cards,.steps{grid-template-columns:1fr;}
+    .solution-grid{grid-template-columns:1fr;}
+    .hero-stats{grid-template-columns:repeat(3,1fr);}
+    .stat-val{font-size:1.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="20" fill="#7AC142"/>
+      <path d="M20 8 L26 17 H22 L24 26 L14 17 H18 L16 8 Z" fill="#1A0030"/>
+      <path d="M13 22 C13 26 16.5 29 20 29 C23.5 29 27 26 27 22" stroke="#1A0030" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span class="nav-logo-text">GREEN <span>POWER</span> RECYCLE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a onclick="scrollTo('problem')" data-ro="Problema" data-en="Problem">Problema</a></li>
+    <li><a onclick="scrollTo('solution')" data-ro="Soluția" data-en="Solution">Soluția</a></li>
+    <li><a onclick="scrollTo('how')" data-ro="Cum funcționează" data-en="How it works">Cum funcționează</a></li>
+    <li><a onclick="scrollTo('impact')" data-ro="Impact" data-en="Impact">Impact</a></li>
+    <li><a onclick="scrollTo('contact')" data-ro="Contact" data-en="Contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-ro" onclick="setLang('ro')">RO</button>
+      <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-blob b1"></div>
+  <div class="hero-blob b2"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag" data-ro="București · România" data-en="Bucharest · Romania">București · România</div>
+      <h1 class="hero-h1">
+        <span data-ro='Transformăm bateriile uzate într-o <em>economie vie</em>' data-en='Turning dead batteries into a <em>living economy</em>'>Transformăm bateriile uzate într-o <em>economie vie</em></span>
+      </h1>
+      <p class="hero-sub" data-ro="Prima rețea de stații inteligente de colectare a bateriilor din România. Sustenabil, inovator, cu impact real." data-en="Romania's first network of intelligent battery collection stations. Sustainable, innovative, with real impact.">Prima rețea de stații inteligente de colectare a bateriilor din România. Sustenabil, inovator, cu impact real.</p>
+      <a href="#solution" class="btn-primary" data-ro="🔋 Descoperă soluția" data-en="🔋 Discover the solution">🔋 Descoperă soluția</a>
+    </div>
+    <div class="hero-visual">
+      <svg class="battery-svg" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="15" width="190" height="80" rx="14" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5"/>
+        <rect x="195" y="38" width="20" height="34" rx="6" fill="rgba(255,255,255,0.5)"/>
+        <rect class="battery-fill" x="14" y="24" width="172" height="62" rx="8" fill="#7AC142"/>
+        <path d="M102 35 L94 55 H108 L98 78 L118 52 H103 Z" fill="rgba(255,255,255,0.95)"/>
+      </svg>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-val">50</span>
+          <span class="stat-label" data-ro="Stații smart" data-en="Smart stations">Stații smart</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-val green">15K+</span>
+          <span class="stat-label" data-ro="Tone deșeuri/an" data-en="Tonnes waste/yr">Tone deșeuri/an</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-val">2025</span>
+          <span class="stat-label" data-ro="Lansare" data-en="Launch">Lansare</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-eyebrow" data-ro="Problema" data-en="The Problem">Problema</p>
+      <h2 class="section-title" data-ro="Bateriile uzate distrug mediul" data-en="Used batteries destroy the environment">Bateriile uzate distrug mediul</h2>
+      <p class="section-sub" data-ro="România generează peste 15.000 de tone de deșeuri din baterii anual — marea majoritate ajunge în gropi de gunoi, contaminând solul și apa." data-en="Romania generates over 15,000 tonnes of battery waste annually — most of it ends up in landfills, contaminating soil and groundwater.">România generează peste 15.000 de tone de deșeuri din baterii anual — marea majoritate ajunge în gropi de gunoi, contaminând solul și apa.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-icon"><svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 3.5L20.5 19h-17L12 5.5zm-1 5.5v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg></div>
+        <h3 data-ro="Poluare masivă" data-en="Massive Pollution">Poluare masivă</h3>
+        <p data-ro="Plumb, mercur și cadmiu se infiltrează în sol și apele subterane, afectând sănătatea oamenilor și ecosistemele locale." data-en="Lead, mercury and cadmium seep into soil and groundwater, affecting human health and local ecosystems.">Plumb, mercur și cadmiu se infiltrează în sol și apele subterane, afectând sănătatea oamenilor și ecosistemele locale.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon"><svg viewBox="0 0 24 24"><path d="M19 4H5C3.9 4 3 4.9 3 6v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V6h14v14zM8 11h8v2H8z"/></svg></div>
+        <h3 data-ro="Nicio opțiune convenabilă" data-en="No Convenient Option">Nicio opțiune convenabilă</h3>
+        <p data-ro="Oamenii nu reciclează bateriile pentru că nu există o modalitate ușoară și accesibilă de a o face în apropierea lor." data-en="People don't recycle batteries simply because there's no easy, accessible way to do it near them.">Oamenii nu reciclează bateriile pentru că nu există o modalitate ușoară și accesibilă de a o face în apropierea lor.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L12 15.45 7.77 18l1.12-4.81-3.73-3.23 4.92-.42L12 5l1.92 4.53 4.92.42-3.73 3.23L16.23 18z"/></svg></div>
+        <h3 data-ro="Zero motivație" data-en="Zero Motivation">Zero motivație</h3>
+        <p data-ro="Fără stimulente, rata de reciclare a bateriilor rămâne critic de scăzută, în ciuda obligațiilor legale existente." data-en="Without incentives, battery recycling rates remain critically low despite existing legal obligations.">Fără stimulente, rata de reciclare a bateriilor rămâne critic de scăzută, în ciuda obligațiilor legale existente.</p>
+      </div>
+    </div>
+    <div class="problem-banner reveal">
+      <em data-ro="În fiecare an, România generează peste 15.000 de tone de deșeuri din baterii — cele mai multe eliminate necorespunzător." data-en="Every year, Romania generates over 15,000 tonnes of battery waste — most of it improperly disposed of.">În fiecare an, România generează peste 15.000 de tone de deșeuri din baterii — cele mai multe eliminate necorespunzător.</em>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <div class="solution-layout">
+      <div class="reveal">
+        <p class="section-eyebrow" data-ro="Soluția noastră" data-en="Our Solution">Soluția noastră</p>
+        <h2 class="section-title" data-ro="Un ecosistem complet de reciclare" data-en="A complete recycling ecosystem">Un ecosistem complet de reciclare</h2>
+        <p class="section-sub" data-ro="Conectăm cetățenii, infrastructura de reciclare și sistemele de recompensă într-o singură platformă inteligentă — prima de acest fel din România." data-en="We connect citizens, recycling infrastructure and reward systems into a single smart platform — the first of its kind in Romania.">Conectăm cetățenii, infrastructura de reciclare și sistemele de recompensă într-o singură platformă inteligentă — prima de acest fel din România.</p>
+      </div>
+      <div class="solution-grid">
+        <div class="sol-card reveal">
+          <div class="sol-icon"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg></div>
+          <h3 data-ro="Stații smart de reciclare" data-en="Smart Recycling Stations">Stații smart de reciclare</h3>
+          <p data-ro="50 de dispozitive inteligente de colectare plasate în locațiile aglomerate din București." data-en="50 intelligent collection devices deployed across Bucharest's busiest locations.">50 de dispozitive inteligente de colectare plasate în locațiile aglomerate din București.</p>
+        </div>
+        <div class="sol-card reveal">
+          <div class="sol-icon"><svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div>
+          <h3 data-ro="Aplicație mobilă interactivă" data-en="Interactive Mobile App">Aplicație mobilă interactivă</h3>
+          <p data-ro="Urmărește reciclarea, găsește stații apropiate, câștigă puncte și schimbă-le pe premii." data-en="Track your recycling, find nearby stations, earn points and redeem prizes.">Urmărește reciclarea, găsește stații apropiate, câștigă puncte și schimbă-le pe premii.</p>
+        </div>
+        <div class="sol-card reveal">
+          <div class="sol-icon"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.35C18 2.51 16.5 1 14.65 1c-1.74 0-2.74.58-3.59 1.68L12 3.5l-.94-1.82C10.21.58 9.22 0 7.35 0 5.5 0 4 1.51 4 4.65c0 .48.1.91.18 1.35H2c-1.1 0-1.99.9-1.99 2L0 19c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></div>
+          <h3 data-ro="Recompense pentru toți" data-en="Rewards for Everyone">Recompense pentru toți</h3>
+          <p data-ro="Reduceri la parteneri și recompense în numerar pentru fiecare baterie reciclată." data-en="Discounts at partner stores and cash rewards for every battery recycled.">Reduceri la parteneri și recompense în numerar pentru fiecare baterie reciclată.</p>
+        </div>
+        <div class="sol-card reveal">
+          <div class="sol-icon"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21c0 0 3.18-5 12.18-5V21l7-9-6-4V8z"/></svg></div>
+          <h3 data-ro="Impact ambiental real" data-en="Real Environmental Impact">Impact ambiental real</h3>
+          <p data-ro="Fiecare kg de baterii colectat protejează solul și apa pentru generațiile viitoare." data-en="Each kg of batteries kept out of landfills protects soil and water for future generations.">Fiecare kg de baterii colectat protejează solul și apa pentru generațiile viitoare.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <p class="section-eyebrow" data-ro="Procesul" data-en="The Process">Procesul</p>
+      <h2 class="section-title" data-ro="Cum funcționează" data-en="How it works">Cum funcționează</h2>
+      <p class="section-sub" style="margin:0 auto;" data-ro="Simplu. Recompensator. Cu impact." data-en="Simple. Rewarding. Impactful.">Simplu. Recompensator. Cu impact.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        <h3 data-ro="Colectezi" data-en="Collect">Colectezi</h3>
+        <p data-ro="Strângi bateriile uzate de acasă — orice marcă, orice dimensiune." data-en="Gather used batteries at home — any brand, any size.">Strângi bateriile uzate de acasă — orice marcă, orice dimensiune.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <h3 data-ro="Mergi la stație" data-en="Drop Off">Mergi la stație</h3>
+        <p data-ro="Găsești cea mai apropiată stație smart prin aplicație și introduci bateriile." data-en="Find the nearest smart station via the app and insert your batteries.">Găsești cea mai apropiată stație smart prin aplicație și introduci bateriile.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+        <h3 data-ro="Primești recompense" data-en="Get Rewarded">Primești recompense</h3>
+        <p data-ro="Câștigi puncte instant. Le poți schimba pe numerar sau reduceri la parteneri." data-en="Earn points instantly. Redeem for cash or partner discounts.">Câștigi puncte instant. Le poți schimba pe numerar sau reduceri la parteneri.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+        <h3 data-ro="Noi reciclăm" data-en="We Recycle">Noi reciclăm</h3>
+        <p data-ro="Bateriile sunt procesate în siguranță și materialele reintră în lanțul de producție." data-en="Batteries are processed safely and materials re-enter the supply chain.">Bateriile sunt procesate în siguranță și materialele reintră în lanțul de producție.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-eyebrow" data-ro="Impactul nostru" data-en="Our Impact">Impactul nostru</p>
+      <h2 class="section-title" data-ro="Numere care contează" data-en="Numbers that matter">Numere care contează</h2>
+      <p class="section-sub" data-ro="Fiecare baterie reciclată înseamnă mai puțin toxic în pământ și mai mult material recuperat în industrie." data-en="Every battery recycled means less toxin in the ground and more material recovered for industry.">Fiecare baterie reciclată înseamnă mai puțin toxic în pământ și mai mult material recuperat în industrie.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-card reveal">
+        <span class="impact-num">50</span>
+        <h3 data-ro="Stații inteligente" data-en="Smart Stations">Stații inteligente</h3>
+        <p data-ro="Amplasate strategic în mall-uri, stații de metrou și supermarketuri din București." data-en="Strategically placed in malls, metro stations and supermarkets across Bucharest.">Amplasate strategic în mall-uri, stații de metrou și supermarketuri din București.</p>
+      </div>
+      <div class="impact-card reveal">
+        <span class="impact-num">40K+</span>
+        <h3 data-ro="kg reciclate/lună" data-en="kg recycled/month">kg reciclate/lună</h3>
+        <p data-ro="Capacitate estimată de procesare lunară la atingerea operațiunilor complete." data-en="Estimated monthly processing capacity at full operations.">Capacitate estimată de procesare lunară la atingerea operațiunilor complete.</p>
+      </div>
+      <div class="impact-card reveal">
+        <span class="impact-num">100%</span>
+        <h3 data-ro="Procesare responsabilă" data-en="Responsible Processing">Procesare responsabilă</h3>
+        <p data-ro="Toate bateriile colectate sunt trimise către centre de reciclare certificate, fără excepție." data-en="All collected batteries are sent to certified recycling centres, without exception.">Toate bateriile colectate sunt trimise către centre de reciclare certificate, fără excepție.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="reveal" style="text-align:center;">
+      <p class="section-eyebrow" data-ro="Contactează-ne" data-en="Get in touch">Contactează-ne</p>
+      <h2 class="section-title" data-ro="Hai să vorbim" data-en="Let's talk">Hai să vorbim</h2>
+      <p class="section-sub" data-ro="Parteneri, investitori sau pur și simplu curioși — suntem bucuroși să răspundem oricărei întrebări." data-en="Partners, investors or simply curious — we're happy to answer any question.">Parteneri, investitori sau pur și simplu curioși — suntem bucuroși să răspundem oricărei întrebări.</p>
+    </div>
+    <div class="contact-cards">
+      <div class="contact-card reveal">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <h3 data-ro="Email" data-en="Email">Email</h3>
+        <p>contact@greenpowerrecycle.ro</p>
+      </div>
+      <div class="contact-card reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <h3 data-ro="Locație" data-en="Location">Locație</h3>
+        <p data-ro="București, România" data-en="Bucharest, Romania">București, România</p>
+      </div>
+      <div class="contact-card reveal">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        <h3>LinkedIn</h3>
+        <p>linkedin.com/company/<br>greenpowerrecycle</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>GREEN POWER RECYCLE</strong> &nbsp;·&nbsp; Renew · Recycle · Recharge &nbsp;·&nbsp;
+  <span data-ro="București, România" data-en="Bucharest, Romania">București, România</span>
+  <br><br>
+  <span style="font-size:.8rem;">
+    <span data-ro="© 2025 Green Power Recycle. Toate drepturile rezervate." data-en="© 2025 Green Power Recycle. All rights reserved.">© 2025 Green Power Recycle. Toate drepturile rezervate.</span>
+  </span>
+</footer>
+
+<script>
+  // Smooth scroll helper
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Nav shrink
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Language switch
+  let currentLang = 'ro';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('btn-ro').classList.toggle('active', lang === 'ro');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+
+    // Update all elements with data-ro / data-en
+    document.querySelectorAll('[data-ro]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (!val) return;
+      // If it contains HTML tags use innerHTML, else textContent
+      if (val.includes('<')) {
+        el.innerHTML = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+  }
+</script>
+</body>
+</html>
